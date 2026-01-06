@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: sistema-farmacia
+  
+  datasource:
+    # Configurações usando variáveis de ambiente com valores padrão
+    # As variáveis podem ser definidas no sistema ou em arquivo .env
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:farmacia_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:sampaio2025}
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+server:
+  port: 8081
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+# Configurações de segurança
+jwt:
+  # Secret JWT usando variável de ambiente (mantenha o mesmo valor como padrão)
+  secret: ${JWT_SECRET:suaChaveSecretaSuperSeguraComPeloMenos256BitsParaHS256AlgorithmMudeEmProducao}
+  expiration: ${JWT_EXPIRATION:86400000}  # 24 horas em milissegundos
+
+app:
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://localhost:4200
+      - http://localhost:8080
+  rate-limit:
+    enabled: true
+    requests-per-minute: 100
+    requests-per-minute-sensitive: 10
+
+logging:
+  level:
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    com.farmacia: INFO
+    com.farmacia.config: INFO
+    com.farmacia.service: INFO
+    com.farmacia.controller: INFO
+  pattern:
+    # Padrão de log incluindo contexto MDC (Request ID e Usuário)
+    # %d = data/hora, %-5level = nível do log, %logger{36} = nome do logger
+    # %X{requestId} = Request ID do MDC, %X{user} = Usuário do MDC
+    # %msg = mensagem, %n = nova linha
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%X{requestId}] [%X{user:-anonymous}] %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%X{requestId}] [%X{user:-anonymous}] %logger{36} - %msg%n"
